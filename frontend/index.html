@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Student List Fixed</title>
+</head>
+<body style="font-family: Arial; margin: 50px;">
+  <h1>Student List FIXED VERSION</h1>
+
+  <input id="name" placeholder="Student name">
+  <input id="studentId" placeholder="Student ID">
+  <button onclick="addStudent()">Add</button>
+
+  <h3>Saved students:</h3>
+  <ul id="list"></ul>
+
+  <script>
+    console.log("NEW FIXED FRONTEND LOADED");
+
+    async function loadData() {
+      const response = await fetch('/api/data');
+      const data = await response.json();
+
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+
+      data.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item.name;
+        list.appendChild(li);
+      });
+    }
+
+    async function addStudent() {
+      const name = document.getElementById('name').value;
+      const studentId = document.getElementById('studentId').value;
+
+      if (!name) {
+        alert("Write student name");
+        return;
+      }
+
+      await fetch('/api/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name + " " + studentId })
+      });
+
+      document.getElementById('name').value = '';
+      document.getElementById('studentId').value = '';
+
+      await loadData();
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
